@@ -1,0 +1,29 @@
+{
+  "name": "koleksiyonkutu-video-generator",
+  "version": "1.0.0",
+  "description": "Otomatik TikTok video üretici - DALL-E görselinden 40sn video",
+  "main": "video-generator-service.js",
+  "scripts": {
+    "start": "node video-generator-service.js",
+    "dev": "nodemon video-generator-service.js"
+  },
+  "keywords": [
+    "video",
+    "ffmpeg",
+    "tiktok",
+    "automation"
+  ],
+  "author": "Koleksiyonkutu",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "fluent-ffmpeg": "^2.1.2",
+    "axios": "^1.6.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
