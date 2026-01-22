@@ -63,7 +63,7 @@ function generateVersionA(inputImage, outputPath, texts) {
         '[v4]fade=t=in:st=0:d=1,fade=t=out:st=39:d=1[v5]',
         
         // Metin overlay'leri
-        `[v5]drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='${texts.hook}':fontcolor=white:fontsize=72:borderw=3:bordercolor=black:x=(w-text_w)/2:y=200:enable='between(t,0,5)'[vfinal]`
+        `[v5]drawtext=fontfile=/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf:text='${texts.hook}':fontcolor=white:fontsize=72:borderw=3:bordercolor=black:x=(w-text_w)/2:y=200:enable='between(t,0,5)'[vfinal]`
       ])
       .outputOptions([
         '-map [vfinal]',
@@ -100,10 +100,10 @@ function generateVersionB(inputImage, outputPath, texts) {
         '[v2]fade=t=in:st=0:d=2,fade=t=out:st=38:d=2[v3]',
         
         // Hook metni (daha büyük, daha uzun)
-        `[v3]drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='${texts.hook}':fontcolor=white:fontsize=80:borderw=4:bordercolor=black:x=(w-text_w)/2:y=250:enable='between(t,0,6)'[v4]`,
+        `[v3]drawtext=fontfile=/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf:text='${texts.hook}':fontcolor=white:fontsize=80:borderw=4:bordercolor=black:x=(w-text_w)/2:y=250:enable='between(t,0,6)'[v4]`,
         
         // CTA metni (son 5 saniye)
-        `[v4]drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='${texts.cta}':fontcolor=white:fontsize=64:borderw=3:bordercolor=black:x=(w-text_w)/2:y=1700:enable='between(t,35,40)'[vfinal]`
+        `[v4]drawtext=fontfile=/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf:text='${texts.cta}':fontcolor=white:fontsize=64:borderw=3:bordercolor=black:x=(w-text_w)/2:y=1700:enable='between(t,35,40)'[vfinal]`
       ])
       .outputOptions([
         '-map [vfinal]',
@@ -137,13 +137,13 @@ function generateVersionC(inputImage, outputPath, texts) {
         '[v1]fade=t=in:st=0:d=1.5,fade=t=out:st=38.5:d=1.5[v2]',
         
         // Hook (minimal, üstte)
-        `[v2]drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='${texts.hook}':fontcolor=white:fontsize=64:borderw=2:bordercolor=black:x=(w-text_w)/2:y=150:enable='between(t,0,5)'[v3]`,
+        `[v2]drawtext=fontfile=/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf:text='${texts.hook}':fontcolor=white:fontsize=64:borderw=2:bordercolor=black:x=(w-text_w)/2:y=150:enable='between(t,0,5)'[v3]`,
         
         // Konsept açıklaması (orta)
         `[v3]drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='${texts.concept}':fontcolor=white:fontsize=48:borderw=2:bordercolor=black:x=(w-text_w)/2:y=(h-text_h)/2:enable='between(t,15,25)'[v4]`,
         
         // CTA (altta)
-        `[v4]drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='${texts.cta}':fontcolor=white:fontsize=56:borderw=2:bordercolor=black:x=(w-text_w)/2:y=1650:enable='between(t,35,40)'[vfinal]`
+        `[v4]drawtext=fontfile=/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf:text='${texts.cta}':fontcolor=white:fontsize=56:borderw=2:bordercolor=black:x=(w-text_w)/2:y=1650:enable='between(t,35,40)'[vfinal]`
       ])
       .outputOptions([
         '-map [vfinal]',
