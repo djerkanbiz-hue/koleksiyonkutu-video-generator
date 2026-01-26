@@ -1,6 +1,6 @@
-// video-generator-service.js - SIMPLIFIED VERSION
-// Koleksiyonkutu - Basit TikTok Video Üretici
-// Sadece fade efektleri - %100 çalışır garanti!
+// video-generator-single.js - TEK VİDEO VERSİYONU
+// Koleksiyonkutu - Minimal Bellek Kullanımı
+// Sadece 1 basit video üretir
 
 const express = require('express');
 const ffmpeg = require('fluent-ffmpeg');
@@ -30,7 +30,8 @@ async function downloadImage(imageUrl, outputPath) {
   const response = await axios({
     url: imageUrl,
     method: 'GET',
-    responseType: 'stream'
+    responseType: 'stream',
+    timeout: 30000
   });
   
   response.data.pipe(writer);
@@ -41,9 +42,13 @@ async function downloadImage(imageUrl, outputPath) {
   });
 }
 
-// VERSİYON A: Basit Zoom (Güvenli)
-function generateVersionA(inputImage, outputPath, texts) {
+// TEK BASİT VİDEO - Ultra minimal
+function generateSimpleVideo(inputImage, outputPath, texts) {
   return new Promise((resolve, reject) => {
+    console.log('Video üretimi başlıyor...');
+    console.log('Input:', inputImage);
+    console.log('Output:', outputPath);
+    
     ffmpeg()
       .input(inputImage)
       .inputOptions([
@@ -51,108 +56,59 @@ function generateVersionA(inputImage, outputPath, texts) {
         '-t 40'
       ])
       .outputOptions([
-        '-vf', 'scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,fade=t=in:st=0:d=1,fade=t=out:st=39:d=1',
+        // Ultra basit: Sadece resize + fade
+        '-vf', 'scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:black,fade=t=in:st=0:d=1.5,fade=t=out:st=38.5:d=1.5',
         '-c:v libx264',
-        '-preset fast',
-        '-crf 23',
+        '-preset ultrafast', // En hızlı, en az işlem
+        '-crf 28', // Düşük kalite = az bellek
         '-pix_fmt yuv420p',
-        '-r 30'
+        '-r 30',
+        '-movflags +faststart'
       ])
       .output(outputPath)
+      .on('start', (cmd) => {
+        console.log('FFmpeg komutu:', cmd);
+      })
+      .on('progress', (progress) => {
+        console.log('İlerleme:', progress.percent ? progress.percent.toFixed(2) + '%' : 'N/A');
+      })
       .on('end', () => {
-        console.log('Version A generated');
+        console.log('✅ Video oluşturuldu!');
         resolve(outputPath);
       })
       .on('error', (err) => {
-        console.error('Version A error:', err);
+        console.error('❌ FFmpeg hatası:', err.message);
         reject(err);
       })
       .run();
   });
 }
 
-// VERSİYON B: Hafif Zoom In (Basit)
-function generateVersionB(inputImage, outputPath, texts) {
-  return new Promise((resolve, reject) => {
-    ffmpeg()
-      .input(inputImage)
-      .inputOptions([
-        '-loop 1',
-        '-t 40'
-      ])
-      .outputOptions([
-        '-vf', 'scale=1200:2133:force_original_aspect_ratio=decrease,pad=1200:2133:(ow-iw)/2:(oh-ih)/2,zoompan=z=\'min(1.1,1+0.001*t)\':d=1200:s=1080x1920,fade=t=in:st=0:d=1.5,fade=t=out:st=38.5:d=1.5',
-        '-c:v libx264',
-        '-preset fast',
-        '-crf 23',
-        '-pix_fmt yuv420p',
-        '-r 30'
-      ])
-      .output(outputPath)
-      .on('end', () => {
-        console.log('Version B generated');
-        resolve(outputPath);
-      })
-      .on('error', (err) => {
-        console.error('Version B error:', err);
-        reject(err);
-      })
-      .run();
-  });
-}
-
-// VERSİYON C: Minimal (En Basit)
-function generateVersionC(inputImage, outputPath, texts) {
-  return new Promise((resolve, reject) => {
-    ffmpeg()
-      .input(inputImage)
-      .inputOptions([
-        '-loop 1',
-        '-t 40'
-      ])
-      .outputOptions([
-        '-vf', 'scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,fade=t=in:st=0:d=2,fade=t=out:st=38:d=2',
-        '-c:v libx264',
-        '-preset ultrafast',
-        '-crf 23',
-        '-pix_fmt yuv420p',
-        '-r 30'
-      ])
-      .output(outputPath)
-      .on('end', () => {
-        console.log('Version C generated');
-        resolve(outputPath);
-      })
-      .on('error', (err) => {
-        console.error('Version C error:', err);
-        reject(err);
-      })
-      .run();
-  });
-}
-
-// Ana endpoint: 3 versiyon video üret
+// Ana endpoint: TEK video üret
 app.post('/generate-videos', async (req, res) => {
   try {
+    console.log('=== YENİ İSTEK GELDİ ===');
+    console.log('Body:', JSON.stringify(req.body, null, 2));
+    
     const { imageUrl, texts } = req.body;
     
-    if (!imageUrl || !texts) {
+    if (!imageUrl) {
+      console.error('ERROR: imageUrl yok!');
       return res.status(400).json({ 
-        error: 'imageUrl ve texts gerekli',
+        error: 'imageUrl gerekli',
         example: {
-          imageUrl: 'https://dalle-image-url.png',
+          imageUrl: 'https://example.com/image.jpg',
           texts: {
-            hook: 'Bu nasıl kapanıyor? 🔒',
-            concept: 'Kilitli tesbih dolabı',
-            cta: 'Link bioda! 🛒'
+            hook: 'Hook metni',
+            concept: 'Konsept',
+            cta: 'CTA'
           }
         }
       });
     }
 
-    console.log('Video generation started');
+    console.log('✅ Validation OK!');
     console.log('Image URL:', imageUrl);
-    console.log('Texts:', texts);
 
     // Unique ID oluştur
     const timestamp = Date.now();
@@ -162,52 +118,34 @@ app.post('/generate-videos', async (req, res) => {
 
     // Görseli indir
     const imagePath = path.join(sessionDir, 'input.jpg');
-    console.log('Görsel indiriliyor...');
+    console.log('📥 Görsel indiriliyor...');
     await downloadImage(imageUrl, imagePath);
-    console.log('Görsel indirildi!');
+    console.log('✅ Görsel indirildi!');
 
-    // Output paths
-    const outputA = path.join(sessionDir, 'version_A.mp4');
-    const outputB = path.join(sessionDir, 'version_B.mp4');
-    const outputC = path.join(sessionDir, 'version_C.mp4');
+    // Video output path
+    const outputVideo = path.join(sessionDir, 'video.mp4');
 
-    console.log('Video üretimi başlıyor...');
+    console.log('🎬 Video üretimi başlıyor...');
 
-    // 3 versiyonu paralel üret
-    const [videoA, videoB, videoC] = await Promise.all([
-      generateVersionA(imagePath, outputA, texts),
-      generateVersionB(imagePath, outputB, texts),
-      generateVersionC(imagePath, outputC, texts)
-    ]);
+    // TEK video üret
+    await generateSimpleVideo(imagePath, outputVideo, texts);
 
-    console.log('Videolar hazır!');
+    console.log('✅ Video hazır!');
 
     // Video bilgilerini döndür
     res.json({
       success: true,
       sessionId: sessionId,
-      videos: {
-        versionA: {
-          path: `/download/${sessionId}/version_A.mp4`,
-          description: 'Basit Fade - En güvenli',
-          style: 'Clean'
-        },
-        versionB: {
-          path: `/download/${sessionId}/version_B.mp4`,
-          description: 'Hafif Zoom In - Yumuşak',
-          style: 'Smooth'
-        },
-        versionC: {
-          path: `/download/${sessionId}/version_C.mp4`,
-          description: 'Ultra Basit - Hızlı render',
-          style: 'Minimal'
-        }
+      video: {
+        path: `/download/${sessionId}/video.mp4`,
+        description: 'Basit fade efektli video',
+        style: 'Minimal'
       },
-      message: '3 basit video versiyonu hazır!'
+      message: 'Video hazır! Tek versiyon, düşük bellek kullanımı.'
     });
 
   } catch (error) {
-    console.error('Video üretim hatası:', error);
+    console.error('❌ Video üretim hatası:', error);
     res.status(500).json({ 
       error: 'Video üretilemedi',
       details: error.message 
@@ -263,7 +201,8 @@ app.get('/health', (req, res) => {
     status: 'ok', 
     service: 'Koleksiyonkutu Video Generator',
     ffmpeg: 'installed',
-    version: 'simplified'
+    version: 'single-video',
+    memory: 'optimized'
   });
 });
 
@@ -271,9 +210,9 @@ app.get('/health', (req, res) => {
 async function start() {
   await ensureTempDir();
   app.listen(PORT, () => {
-    console.log(`🎬 Basit Video Generator çalışıyor: http://localhost:${PORT}`);
+    console.log(`🎬 TEK Video Generator çalışıyor: http://localhost:${PORT}`);
     console.log(`📁 Temp klasör: ${TEMP_DIR}`);
-    console.log(`✅ Basitleştirilmiş versiyon - %100 çalışır!`);
+    console.log(`✅ Tek video versiyon - Minimal bellek!`);
   });
 }
 
